@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xây Nhà Tính Chu Vi</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Baloo 2', cursive; }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes sparkle {
+      0% { opacity: 0; transform: scale(0) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1) rotate(180deg); }
+      100% { opacity: 0; transform: scale(0) rotate(360deg); }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes celebrate {
+      0% { transform: scale(1); }
+      25% { transform: scale(1.05) rotate(-2deg); }
+      50% { transform: scale(1.1); }
+      75% { transform: scale(1.05) rotate(2deg); }
+      100% { transform: scale(1); }
+    }
+    @keyframes confetti-fall {
+      0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100%) rotate(720deg); opacity: 0; }
+    }
+    .bounce-in { animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards; }
+    .shake { animation: shake 0.5s ease; }
+    .float-anim { animation: float 3s ease-in-out infinite; }
+    .slide-up { animation: slideUp 0.4s ease forwards; }
+    .celebrate { animation: celebrate 0.6s ease; }
+
+    .grass-pattern {
+      background: linear-gradient(180deg, #87CEEB 0%, #87CEEB 45%, #7BC47F 45%, #5DAF5D 100%);
+    }
+
+    .cloud {
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+      opacity: 0.85;
+    }
+
+    .btn-answer {
+      transition: all 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-answer:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+    .btn-answer:active {
+      transform: translateY(0);
+    }
+    .btn-answer.correct {
+      background: #22c55e !important;
+      color: white !important;
+      border-color: #16a34a !important;
+    }
+    .btn-answer.wrong {
+      background: #ef4444 !important;
+      color: white !important;
+      border-color: #dc2626 !important;
+      animation: shake 0.5s ease;
+    }
+
+    .house-part {
+      transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    .progress-dot {
+      transition: all 0.3s ease;
+    }
+
+    .hint-box {
+      animation: slideUp 0.3s ease forwards;
+    }
+
+    .sparkle-particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: sparkle 0.8s ease forwards;
+      pointer-events: none;
+    }
+
+    .level-btn {
+      transition: all 0.2s ease;
+    }
+    .level-btn:hover {
+      transform: scale(1.05);
+    }
+    .level-btn.active {
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.5);
+      transform: scale(1.08);
+    }
+
+    .question-shape {
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: draw-shape 1s ease forwards;
+    }
+    @keyframes draw-shape {
+      to { stroke-dashoffset: 0; }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full overflow-auto">
+  <div id="app" class="h-full w-full grass-pattern relative overflow-hidden flex flex-col items-center"><!-- Clouds -->
+   <div class="absolute top-6 left-[8%] w-20 h-8 bg-white rounded-full opacity-70 float-anim" style="animation-delay:0s;">
+    <div class="absolute -top-3 left-3 w-10 h-10 bg-white rounded-full"></div>
+    <div class="absolute -top-1 left-10 w-7 h-7 bg-white rounded-full"></div>
+   </div>
+   <div class="absolute top-12 right-[12%] w-16 h-6 bg-white rounded-full opacity-60 float-anim" style="animation-delay:1.5s;">
+    <div class="absolute -top-2 left-2 w-8 h-8 bg-white rounded-full"></div>
+    <div class="absolute -top-1 left-8 w-5 h-5 bg-white rounded-full"></div>
+   </div>
+   <div class="absolute top-20 left-[45%] w-14 h-5 bg-white rounded-full opacity-50 float-anim" style="animation-delay:3s;">
+    <div class="absolute -top-2 left-2 w-7 h-7 bg-white rounded-full"></div>
+   </div><!-- Sun -->
+   <div class="absolute top-4 right-6 w-14 h-14 rounded-full float-anim" style="background: radial-gradient(circle, #FFE066, #FFB300); box-shadow: 0 0 30px #FFE06688, 0 0 60px #FFB30044;"></div><!-- Title -->
+   <div class="mt-4 mb-1 text-center z-10">
+    <h1 id="gameTitle" class="text-2xl sm:text-3xl font-extrabold drop-shadow-lg" style="color: #2D5016; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">🏠 Xây Nhà Tính Chu Vi</h1>
+   </div><!-- Level selector -->
+   <div id="levelSelector" class="flex gap-2 mb-2 z-10"><button onclick="setLevel('easy')" id="lvlEasy" class="level-btn px-3 py-1 rounded-full text-sm font-bold shadow-md border-2 border-green-600 bg-green-400 text-green-900">🟢 Dễ</button> <button onclick="setLevel('medium')" id="lvlMedium" class="level-btn px-3 py-1 rounded-full text-sm font-bold shadow-md border-2 border-yellow-500 bg-yellow-300 text-yellow-900">🟡 Trung bình</button> <button onclick="setLevel('hard')" id="lvlHard" class="level-btn px-3 py-1 rounded-full text-sm font-bold shadow-md border-2 border-red-500 bg-red-300 text-red-900">🔴 Khó</button>
+   </div><!-- Score & Progress -->
+   <div class="flex items-center gap-3 mb-2 z-10">
+    <div class="bg-white/80 backdrop-blur rounded-full px-3 py-1 flex items-center gap-1 shadow text-sm font-bold" style="color: #2D5016;">
+     ⭐ <span id="scoreDisplay">0</span> điểm
+    </div>
+    <div class="bg-white/80 backdrop-blur rounded-full px-3 py-1 flex items-center gap-1 shadow text-sm font-bold" style="color: #2D5016;">
+     🏗️ <span id="progressDisplay">0</span>/7
+    </div>
+   </div><!-- Progress dots -->
+   <div class="flex gap-2 mb-3 z-10">
+    <div id="dot0" class="progress-dot w-5 h-5 rounded-full bg-white/50 border-2 border-white/80 flex items-center justify-center text-[9px]" title="Nền nhà">
+     🧱
+    </div>
+    <div id="dot1" class="progress-dot w-5 h-5 rounded-full bg-white/50 border-2 border-white/80 flex items-center justify-center text-[9px]" title="Tường">
+     🏗️
+    </div>
+    <div id="dot2" class="progress-dot w-5 h-5 rounded-full bg-white/50 border-2 border-white/80 flex items-center justify-center text-[9px]" title="Mái">
+     🏠
+    </div>
+    <div id="dot3" class="progress-dot w-5 h-5 rounded-full bg-white/50 border-2 border-white/80 flex items-center justify-center text-[9px]" title="Cửa">
+     🚪
+    </div>
+    <div id="dot4" class="progress-dot w-5 h-5 rounded-full bg-white/50 border-2 border-white/80 flex items-center justify-center text-[9px]" title="Cửa sổ">
+     🪟
+    </div>
+    <div id="dot5" class="progress-dot w-5 h-5 rounded-full bg-white/50 border-2 border-white/80 flex items-center justify-center text-[9px]" title="Cây">
+     🌳
+    </div>
+    <div id="dot6" class="progress-dot w-5 h-5 rounded-full bg-white/50 border-2 border-white/80 flex items-center justify-center text-[9px]" title="Hàng rào">
+     🏡
+    </div>
+   </div><!-- Main content area -->
+   <div class="flex-1 w-full max-w-2xl flex flex-col items-center px-3 z-10 pb-4"><!-- House SVG -->
+    <div id="houseContainer" class="relative w-full flex justify-center" style="height: 200px;">
+     <svg id="houseSvg" viewbox="0 0 400 250" width="320" height="200" class="drop-shadow-lg"><!-- Ground line --> <rect x="0" y="210" width="400" height="40" fill="#5DAF5D" rx="4" /> <rect x="20" y="215" width="360" height="4" fill="#4A9A4A" rx="2" opacity="0.5" /> <!-- Fence (part 7) --> <g id="part6" style="opacity:0; transform: scale(0); transform-origin: 200px 200px;">
+       <rect x="15" y="185" width="6" height="30" fill="#D4A574" rx="1" />
+       <rect x="35" y="185" width="6" height="30" fill="#D4A574" rx="1" />
+       <rect x="55" y="185" width="6" height="30" fill="#D4A574" rx="1" />
+       <rect x="12" y="188" width="52" height="4" fill="#C4956A" rx="1" />
+       <rect x="12" y="200" width="52" height="4" fill="#C4956A" rx="1" />
+       <rect x="340" y="185" width="6" height="30" fill="#D4A574" rx="1" />
+       <rect x="360" y="185" width="6" height="30" fill="#D4A574" rx="1" />
+       <rect x="380" y="185" width="6" height="30" fill="#D4A574" rx="1" />
+       <rect x="337" y="188" width="52" height="4" fill="#C4956A" rx="1" />
+       <rect x="337" y="200" width="52" height="4" fill="#C4956A" rx="1" />
+      </g> <!-- Tree (part 6) --> <g id="part5" style="opacity:0; transform: scale(0); transform-origin: 330px 180px;">
+       <rect x="325" y="165" width="10" height="45" fill="#8B6914" rx="2" />
+       <circle cx="330" cy="145" r="28" fill="#2D8B2D" />
+       <circle cx="315" cy="155" r="18" fill="#3AA03A" />
+       <circle cx="345" cy="155" r="18" fill="#3AA03A" />
+       <circle cx="330" cy="135" r="15" fill="#45B845" /> <!-- Small flowers near tree -->
+       <circle cx="310" cy="208" r="3" fill="#FF6B9D" />
+       <circle cx="350" cy="205" r="3" fill="#FFD93D" />
+       <circle cx="320" cy="210" r="2" fill="#FF8FAB" />
+      </g> <!-- Foundation (part 1) --> <g id="part0" style="opacity:0; transform: scale(0); transform-origin: 185px 210px;">
+       <rect x="95" y="200" width="180" height="15" fill="#8B7355" rx="3" />
+       <rect x="90" y="205" width="190" height="10" fill="#A0896D" rx="2" />
+       <line x1="100" y1="207" x2="275" y2="207" stroke="#7A6448" stroke-width="1" opacity="0.5" />
+      </g> <!-- Walls (part 2) --> <g id="part1" style="opacity:0; transform: scale(0); transform-origin: 185px 160px;">
+       <rect x="105" y="110" width="160" height="95" fill="#FFE4B5" rx="3" />
+       <rect x="105" y="110" width="160" height="95" fill="url(#brickPattern)" rx="3" opacity="0.15" /> <!-- Wall detail lines -->
+       <line x1="105" y1="135" x2="265" y2="135" stroke="#E8CFA0" stroke-width="1" />
+       <line x1="105" y1="160" x2="265" y2="160" stroke="#E8CFA0" stroke-width="1" />
+       <line x1="105" y1="185" x2="265" y2="185" stroke="#E8CFA0" stroke-width="1" />
+      </g> <!-- Roof (part 3) --> <g id="part2" style="opacity:0; transform: scale(0); transform-origin: 185px 90px;">
+       <polygon points="185,55 85,115 285,115" fill="#D2691E" />
+       <polygon points="185,55 90,115 185,115" fill="#E07830" opacity="0.6" />
+       <polygon points="185,62 95,112 275,112" fill="none" stroke="#B8551A" stroke-width="1.5" /> <!-- Chimney -->
+       <rect x="230" y="60" width="18" height="35" fill="#C0392B" rx="2" />
+       <rect x="227" y="58" width="24" height="6" fill="#A93226" rx="2" /> <!-- Smoke -->
+       <circle cx="241" cy="48" r="4" fill="#ccc" opacity="0.5" />
+       <circle cx="247" cy="38" r="5" fill="#ccc" opacity="0.35" />
+       <circle cx="243" cy="28" r="3" fill="#ccc" opacity="0.2" />
+      </g> <!-- Door (part 4) --> <g id="part3" style="opacity:0; transform: scale(0); transform-origin: 185px 175px;">
+       <rect x="165" y="145" width="40" height="58" fill="#8B4513" rx="4" />
+       <rect x="169" y="149" width="32" height="50" fill="#A0522D" rx="2" />
+       <circle cx="194" cy="176" r="3" fill="#FFD700" /> <!-- Door frame -->
+       <rect x="162" y="142" width="46" height="5" fill="#6B3410" rx="2" />
+      </g> <!-- Window (part 5) --> <g id="part4" style="opacity:0; transform: scale(0); transform-origin: 140px 145px;"><!-- Left window -->
+       <rect x="118" y="130" width="32" height="28" fill="#87CEEB" rx="3" stroke="#8B6914" stroke-width="2.5" />
+       <line x1="134" y1="130" x2="134" y2="158" stroke="#8B6914" stroke-width="1.5" />
+       <line x1="118" y1="144" x2="150" y2="144" stroke="#8B6914" stroke-width="1.5" /> <!-- Right window -->
+       <rect x="220" y="130" width="32" height="28" fill="#87CEEB" rx="3" stroke="#8B6914" stroke-width="2.5" />
+       <line x1="236" y1="130" x2="236" y2="158" stroke="#8B6914" stroke-width="1.5" />
+       <line x1="220" y1="144" x2="252" y2="144" stroke="#8B6914" stroke-width="1.5" /> <!-- Window curtains hint -->
+       <path d="M120,132 Q127,136 134,132" fill="none" stroke="#FFB6C1" stroke-width="1.5" />
+       <path d="M222,132 Q229,136 236,132" fill="none" stroke="#FFB6C1" stroke-width="1.5" />
+      </g> <defs>
+       <pattern id="brickPattern" x="0" y="0" width="20" height="12" patternunits="userSpaceOnUse">
+        <rect width="20" height="12" fill="none" />
+        <line x1="0" y1="6" x2="20" y2="6" stroke="#ccc" stroke-width="0.5" />
+        <line x1="10" y1="0" x2="10" y2="6" stroke="#ccc" stroke-width="0.5" />
+        <line x1="0" y1="6" x2="0" y2="12" stroke="#ccc" stroke-width="0.5" />
+        <line x1="20" y1="6" x2="20" y2="12" stroke="#ccc" stroke-width="0.5" />
+       </pattern>
+      </defs>
+     </svg><!-- Sparkle container -->
+     <div id="sparkleContainer" class="absolute inset-0 pointer-events-none"></div>
+    </div><!-- Question area -->
+    <div id="questionArea" class="w-full max-w-md mt-2"><!-- Start screen -->
+     <div id="startScreen" class="bg-white/90 backdrop-blur rounded-2xl p-5 shadow-xl text-center slide-up">
+      <div class="text-4xl mb-2">
+       🏗️
+      </div>
+      <h2 class="text-xl font-extrabold mb-2" style="color: #2D5016;">Hãy xây nhà bằng cách trả lời đúng!</h2>
+      <p class="text-sm mb-4" style="color: #555;">Trả lời 7 câu hỏi về chu vi để xây xong ngôi nhà xinh đẹp nào!</p><button onclick="startGame()" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold text-lg px-8 py-3 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all"> 🚀 Bắt đầu chơi! </button>
+     </div><!-- Question screen -->
+     <div id="questionScreen" class="hidden"><!-- Shape visualization -->
+      <div id="shapeViz" class="bg-white/90 backdrop-blur rounded-2xl p-3 shadow-lg mb-2 text-center">
+       <div id="questionText" class="text-sm sm:text-base font-bold mb-2" style="color: #333;"></div>
+       <svg id="shapeCanvas" viewbox="0 0 220 120" width="220" height="120" class="mx-auto"></svg>
+      </div><!-- Answer buttons -->
+      <div id="answersGrid" class="grid grid-cols-2 gap-2 mb-2"></div><!-- Hint area -->
+      <div id="hintArea" class="hidden"></div>
+     </div><!-- Completion screen -->
+     <div id="completionScreen" class="hidden">
+      <div class="bg-white/90 backdrop-blur rounded-2xl p-5 shadow-xl text-center">
+       <div class="text-5xl mb-2">
+        🎉🏡🎉
+       </div>
+       <h2 id="completionMsg" class="text-xl font-extrabold mb-1" style="color: #2D5016;">Bạn là kiến trúc sư nhí!</h2>
+       <p class="text-sm mb-1" style="color: #555;">Ngôi nhà đã hoàn thành tuyệt đẹp!</p>
+       <div class="text-2xl font-extrabold mb-3" style="color: #F59E0B;">
+        ⭐ <span id="finalScore">0</span> điểm
+       </div><button onclick="resetGame()" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold text-lg px-8 py-3 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all"> 🔄 Chơi lại </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Confetti container -->
+   <div id="confettiContainer" class="absolute inset-0 pointer-events-none z-50 overflow-hidden"></div>
+  </div>
+  <script>
+    // ===== CONFIG & STATE =====
+    const defaultConfig = {
+      game_title: 'Xây Nhà Tính Chu Vi',
+      completion_message: 'Bạn là kiến trúc sư nhí!',
+      background_color: '#87CEEB',
+      surface_color: '#FFFFFF',
+      text_color: '#2D5016',
+      primary_action_color: '#22C55E',
+      secondary_action_color: '#3B82F6'
+    };
+
+    let currentLevel = 'easy';
+    let score = 0;
+    let correctCount = 0;
+    let totalQuestions = 0;
+    let currentQuestion = null;
+    let answeredCurrent = false;
+    let audioCtx = null;
+    let currentHouseDesign = null;
+
+    const partNames = ['Nền nhà', 'Tường', 'Mái nhà', 'Cửa chính', 'Cửa sổ', 'Cây xanh', 'Hàng rào'];
+
+    // ===== HOUSE DESIGNS =====
+    const houseDesigns = [
+      {
+        name: '🏠 Nhà Truyền Thống',
+        svg: `
+          <!-- Ground line -->
+          <rect x="0" y="210" width="400" height="40" fill="#5DAF5D" rx="4" />
+          <rect x="20" y="215" width="360" height="4" fill="#4A9A4A" rx="2" opacity="0.5" />
+
+          <!-- Fence (part 7) -->
+          <g id="part6" style="opacity:0; transform: scale(0); transform-origin: 200px 200px;">
+            <rect x="15" y="185" width="6" height="30" fill="#D4A574" rx="1" />
+            <rect x="35" y="185" width="6" height="30" fill="#D4A574" rx="1" />
+            <rect x="55" y="185" width="6" height="30" fill="#D4A574" rx="1" />
+            <rect x="12" y="188" width="52" height="4" fill="#C4956A" rx="1" />
+            <rect x="12" y="200" width="52" height="4" fill="#C4956A" rx="1" />
+            <rect x="340" y="185" width="6" height="30" fill="#D4A574" rx="1" />
+            <rect x="360" y="185" width="6" height="30" fill="#D4A574" rx="1" />
+            <rect x="380" y="185" width="6" height="30" fill="#D4A574" rx="1" />
+            <rect x="337" y="188" width="52" height="4" fill="#C4956A" rx="1" />
+            <rect x="337" y="200" width="52" height="4" fill="#C4956A" rx="1" />
+          </g>
+
+          <!-- Tree (part 6) -->
+          <g id="part5" style="opacity:0; transform: scale(0); transform-origin: 330px 180px;">
+            <rect x="325" y="165" width="10" height="45" fill="#8B6914" rx="2" />
+            <circle cx="330" cy="145" r="28" fill="#2D8B2D" />
+            <circle cx="315" cy="155" r="18" fill="#3AA03A" />
+            <circle cx="345" cy="155" r="18" fill="#3AA03A" />
+            <circle cx="330" cy="135" r="15" fill="#45B845" />
+            <!-- Small flowers near tree -->
+            <circle cx="310" cy="208" r="3" fill="#FF6B9D" />
+            <circle cx="350" cy="205" r="3" fill="#FFD93D" />
+            <circle cx="320" cy="210" r="2" fill="#FF8FAB" />
+          </g>
+
+          <!-- Foundation (part 1) -->
+          <g id="part0" style="opacity:0; transform: scale(0); transform-origin: 185px 210px;">
+            <rect x="95" y="200" width="180" height="15" fill="#8B7355" rx="3" />
+            <rect x="90" y="205" width="190" height="10" fill="#A0896D" rx="2" />
+            <line x1="100" y1="207" x2="275" y2="207" stroke="#7A6448" stroke-width="1" opacity="0.5" />
+          </g>
+
+          <!-- Walls (part 2) -->
+          <g id="part1" style="opacity:0; transform: scale(0); transform-origin: 185px 160px;">
+            <rect x="105" y="110" width="160" height="95" fill="#FFE4B5" rx="3" />
+            <rect x="105" y="110" width="160" height="95" fill="url(#brickPattern)" rx="3" opacity="0.15" />
+            <!-- Wall detail lines -->
+            <line x1="105" y1="135" x2="265" y2="135" stroke="#E8CFA0" stroke-width="1" />
+            <line x1="105" y1="160" x2="265" y2="160" stroke="#E8CFA0" stroke-width="1" />
+            <line x1="105" y1="185" x2="265" y2="185" stroke="#E8CFA0" stroke-width="1" />
+          </g>
+
+          <!-- Roof (part 3) -->
+          <g id="part2" style="opacity:0; transform: scale(0); transform-origin: 185px 90px;">
+            <polygon points="185,55 85,115 285,115" fill="#D2691E" />
+            <polygon points="185,55 90,115 185,115" fill="#E07830" opacity="0.6" />
+            <polygon points="185,62 95,112 275,112" fill="none" stroke="#B8551A" stroke-width="1.5" />
+            <!-- Chimney -->
+            <rect x="230" y="60" width="18" height="35" fill="#C0392B" rx="2" />
+            <rect x="227" y="58" width="24" height="6" fill="#A93226" rx="2" />
+            <!-- Smoke -->
+            <circle cx="241" cy="48" r="4" fill="#ccc" opacity="0.5" />
+            <circle cx="247" cy="38" r="5" fill="#ccc" opacity="0.35" />
+            <circle cx="243" cy="28" r="3" fill="#ccc" opacity="0.2" />
+          </g>
+
+          <!-- Door (part 4) -->
+          <g id="part3" style="opacity:0; transform: scale(0); transform-origin: 185px 175px;">
+            <rect x="165" y="145" width="40" height="58" fill="#8B4513" rx="4" />
+            <rect x="169" y="149" width="32" height="50" fill="#A0522D" rx="2" />
+            <circle cx="194" cy="176" r="3" fill="#FFD700" />
+            <!-- Door frame -->
+            <rect x="162" y="142" width="46" height="5" fill="#6B3410" rx="2" />
+          </g>
+
+          <!-- Window (part 5) -->
+          <g id="part4" style="opacity:0; transform: scale(0); transform-origin: 140px 145px;">
+            <!-- Left window -->
+            <rect x="118" y="130" width="32" height="28" fill="#87CEEB" rx="3" stroke="#8B6914" stroke-width="2.5" />
+            <line x1="134" y1="130" x2="134" y2="158" stroke="#8B6914" stroke-width="1.5" />
+            <line x1="118" y1="144" x2="150" y2="144" stroke="#8B6914" stroke-width="1.5" />
+            <!-- Right window -->
+            <rect x="220" y="130" width="32" height="28" fill="#87CEEB" rx="3" stroke="#8B6914" stroke-width="2.5" />
+            <line x1="236" y1="130" x2="236" y2="158" stroke="#8B6914" stroke-width="1.5" />
+            <line x1="220" y1="144" x2="252" y2="144" stroke="#8B6914" stroke-width="1.5" />
+            <!-- Window curtains hint -->
+            <path d="M120,132 Q127,136 134,132" fill="none" stroke="#FFB6C1" stroke-width="1.5" />
+            <path d="M222,132 Q229,136 236,132" fill="none" stroke="#FFB6C1" stroke-width="1.5" />
+          </g>
+
+          <defs>
+            <pattern id="brickPattern" x="0" y="0" width="20" height="12" patternunits="userSpaceOnUse">
+              <rect width="20" height="12" fill="none" />
+              <line x1="0" y1="6" x2="20" y2="6" stroke="#ccc" stroke-width="0.5" />
+              <line x1="10" y1="0" x2="10" y2="6" stroke="#ccc" stroke-width="0.5" />
+              <line x1="0" y1="6" x2="0" y2="12" stroke="#ccc" stroke-width="0.5" />
+              <line x1="20" y1="6" x2="20" y2="12" stroke="#ccc" stroke-width="0.5" />
+            </pattern>
+          </defs>
+        `
+      },
+      {
+        name: '🏢 Nhà Hiện Đại',
+        svg: `
+          <!-- Ground line -->
+          <rect x="0" y="210" width="400" height="40" fill="#696969" rx="4" />
+          <rect x="20" y="215" width="360" height="4" fill="#808080" rx="2" opacity="0.5" />
+
+          <!-- Modern Fence (part 7) -->
+          <g id="part6" style="opacity:0; transform: scale(0); transform-origin: 200px 200px;">
+            <rect x="10" y="185" width="4" height="30" fill="#C0C0C0" rx="1" />
+            <rect x="25" y="185" width="4" height="30" fill="#C0C0C0" rx="1" />
+            <rect x="40" y="185" width="4" height="30" fill="#C0C0C0" rx="1" />
+            <rect x="55" y="185" width="4" height="30" fill="#C0C0C0" rx="1" />
+            <rect x="7" y="190" width="56" height="3" fill="#A0A0A0" rx="1" />
+            <rect x="7" y="200" width="56" height="3" fill="#A0A0A0" rx="1" />
+            <rect x="340" y="185" width="4" height="30" fill="#C0C0C0" rx="1" />
+            <rect x="355" y="185" width="4" height="30" fill="#C0C0C0" rx="1" />
+            <rect x="370" y="185" width="4" height="30" fill="#C0C0C0" rx="1" />
+            <rect x="385" y="185" width="4" height="30" fill="#C0C0C0" rx="1" />
+            <rect x="337" y="190" width="56" height="3" fill="#A0A0A0" rx="1" />
+            <rect x="337" y="200" width="56" height="3" fill="#A0A0A0" rx="1" />
+          </g>
+
+          <!-- Modern Tree (part 6) -->
+          <g id="part5" style="opacity:0; transform: scale(0); transform-origin: 330px 180px;">
+            <rect x="325" y="165" width="10" height="45" fill="#654321" rx="2" />
+            <circle cx="330" cy="145" r="25" fill="#228B22" />
+            <circle cx="315" cy="155" r="15" fill="#32CD32" />
+            <circle cx="345" cy="155" r="15" fill="#32CD32" />
+            <circle cx="330" cy="135" r="12" fill="#7CFC00" />
+          </g>
+
+          <!-- Foundation (part 1) -->
+          <g id="part0" style="opacity:0; transform: scale(0); transform-origin: 185px 210px;">
+            <rect x="95" y="200" width="180" height="15" fill="#696969" rx="3" />
+            <rect x="90" y="205" width="190" height="10" fill="#808080" rx="2" />
+            <line x1="100" y1="207" x2="275" y2="207" stroke="#555" stroke-width="1" opacity="0.5" />
+          </g>
+
+          <!-- Modern Walls (part 2) -->
+          <g id="part1" style="opacity:0; transform: scale(0); transform-origin: 185px 160px;">
+            <rect x="105" y="110" width="160" height="95" fill="#F5F5F5" rx="3" />
+            <rect x="105" y="110" width="160" height="95" fill="url(#glassPattern)" rx="3" opacity="0.3" />
+            <!-- Modern lines -->
+            <line x1="105" y1="135" x2="265" y2="135" stroke="#E0E0E0" stroke-width="1" />
+            <line x1="105" y1="160" x2="265" y2="160" stroke="#E0E0E0" stroke-width="1" />
+            <line x1="105" y1="185" x2="265" y2="185" stroke="#E0E0E0" stroke-width="1" />
+            <!-- Balcony -->
+            <rect x="100" y="100" width="170" height="8" fill="#C0C0C0" rx="2" />
+            <rect x="105" y="95" width="160" height="8" fill="#E0E0E0" rx="2" />
+          </g>
+
+          <!-- Flat Roof (part 3) -->
+          <g id="part2" style="opacity:0; transform: scale(0); transform-origin: 185px 90px;">
+            <rect x="85" y="105" width="200" height="10" fill="#2F4F4F" rx="2" />
+            <rect x="85" y="100" width="200" height="10" fill="#708090" rx="2" opacity="0.6" />
+            <!-- Modern chimney -->
+            <rect x="230" y="95" width="15" height="25" fill="#696969" rx="2" />
+            <rect x="227" y="93" width="21" height="6" fill="#808080" rx="2" />
+          </g>
+
+          <!-- Modern Door (part 4) -->
+          <g id="part3" style="opacity:0; transform: scale(0); transform-origin: 185px 175px;">
+            <rect x="165" y="145" width="40" height="58" fill="#2F4F4F" rx="4" />
+            <rect x="169" y="149" width="32" height="50" fill="#708090" rx="2" />
+            <circle cx="194" cy="176" r="3" fill="#FFD700" />
+            <!-- Door frame -->
+            <rect x="162" y="142" width="46" height="5" fill="#556B2F" rx="2" />
+          </g>
+
+          <!-- Modern Windows (part 5) -->
+          <g id="part4" style="opacity:0; transform: scale(0); transform-origin: 140px 145px;">
+            <!-- Large left window -->
+            <rect x="115" y="125" width="35" height="35" fill="#87CEEB" rx="3" stroke="#696969" stroke-width="2.5" />
+            <line x1="132.5" y1="125" x2="132.5" y2="160" stroke="#696969" stroke-width="1.5" />
+            <line x1="115" y1="142.5" x2="150" y2="142.5" stroke="#696969" stroke-width="1.5" />
+            <!-- Large right window -->
+            <rect x="215" y="125" width="35" height="35" fill="#87CEEB" rx="3" stroke="#696969" stroke-width="2.5" />
+            <line x1="232.5" y1="125" x2="232.5" y2="160" stroke="#696969" stroke-width="1.5" />
+            <line x1="215" y1="142.5" x2="250" y2="142.5" stroke="#696969" stroke-width="1.5" />
+          </g>
+
+          <defs>
+            <pattern id="glassPattern" x="0" y="0" width="20" height="20" patternunits="userSpaceOnUse">
+              <rect width="20" height="20" fill="none" />
+              <rect x="2" y="2" width="16" height="16" fill="#E0F6FF" opacity="0.3" />
+              <line x1="10" y1="2" x2="10" y2="18" stroke="#B0E0E6" stroke-width="0.5" />
+              <line x1="2" y1="10" x2="18" y2="10" stroke="#B0E0E6" stroke-width="0.5" />
+            </pattern>
+          </defs>
+        `
+      },
+      {
+        name: '🏖️ Nhà Biển',
+        svg: `
+          <!-- Ground line -->
+          <rect x="0" y="210" width="400" height="40" fill="#F4A460" rx="4" />
+          <rect x="20" y="215" width="360" height="4" fill="#DEB887" rx="2" opacity="0.5" />
+
+          <!-- Fence (part 7) -->
+          <g id="part6" style="opacity:0; transform: scale(0); transform-origin: 200px 200px;">
+            <rect x="15" y="185" width="6" height="30" fill="#F5DEB3" rx="1" />
+            <rect x="35" y="185" width="6" height="30" fill="#F5DEB3" rx="1" />
+            <rect x="55" y="185" width="6" height="30" fill="#F5DEB3" rx="1" />
+            <rect x="12" y="188" width="52" height="4" fill="#FFE4B5" rx="1" />
+            <rect x="12" y="200" width="52" height="4" fill="#FFE4B5" rx="1" />
+            <rect x="340" y="185" width="6" height="30" fill="#F5DEB3" rx="1" />
+            <rect x="360" y="185" width="6" height="30" fill="#F5DEB3" rx="1" />
+            <rect x="380" y="185" width="6" height="30" fill="#F5DEB3" rx="1" />
+            <rect x="337" y="188" width="52" height="4" fill="#FFE4B5" rx="1" />
+            <rect x="337" y="200" width="52" height="4" fill="#FFE4B5" rx="1" />
+          </g>
+
+          <!-- Palm Tree (part 6) -->
+          <g id="part5" style="opacity:0; transform: scale(0); transform-origin: 330px 180px;">
+            <rect x="325" y="165" width="10" height="45" fill="#8B4513" rx="2" />
+            <!-- Palm leaves -->
+            <path d="M330,145 Q315,135 300,140" fill="#228B22" stroke="#228B22" stroke-width="2" />
+            <path d="M330,145 Q345,135 360,140" fill="#228B22" stroke="#228B22" stroke-width="2" />
+            <path d="M330,145 Q320,125 310,130" fill="#32CD32" stroke="#32CD32" stroke-width="2" />
+            <path d="M330,145 Q340,125 350,130" fill="#32CD32" stroke="#32CD32" stroke-width="2" />
+            <circle cx="330" cy="145" r="8" fill="#228B22" />
+          </g>
+
+          <!-- Foundation (part 1) -->
+          <g id="part0" style="opacity:0; transform: scale(0); transform-origin: 185px 210px;">
+            <rect x="95" y="200" width="180" height="15" fill="#F4A460" rx="3" />
+            <rect x="90" y="205" width="190" height="10" fill="#DEB887" rx="2" />
+            <line x1="100" y1="207" x2="275" y2="207" stroke="#CD853F" stroke-width="1" opacity="0.5" />
+          </g>
+
+          <!-- Walls (part 2) -->
+          <g id="part1" style="opacity:0; transform: scale(0); transform-origin: 185px 160px;">
+            <rect x="105" y="110" width="160" height="95" fill="#FFFACD" rx="3" />
+            <rect x="105" y="110" width="160" height="95" fill="url(#stuccoPattern)" rx="3" opacity="0.2" />
+            <!-- Wall detail lines -->
+            <line x1="105" y1="135" x2="265" y2="135" stroke="#F5DEB3" stroke-width="1" />
+            <line x1="105" y1="160" x2="265" y2="160" stroke="#F5DEB3" stroke-width="1" />
+            <line x1="105" y1="185" x2="265" y2="185" stroke="#F5DEB3" stroke-width="1" />
+          </g>
+
+          <!-- Roof (part 3) -->
+          <g id="part2" style="opacity:0; transform: scale(0); transform-origin: 185px 90px;">
+            <polygon points="185,55 85,115 285,115" fill="#8B4513" />
+            <polygon points="185,55 90,115 185,115" fill="#A0522D" opacity="0.6" />
+            <polygon points="185,62 95,112 275,112" fill="none" stroke="#654321" stroke-width="1.5" />
+            <!-- No chimney for beach house -->
+          </g>
+
+          <!-- Door (part 4) -->
+          <g id="part3" style="opacity:0; transform: scale(0); transform-origin: 185px 175px;">
+            <rect x="165" y="145" width="40" height="58" fill="#8B4513" rx="4" />
+            <rect x="169" y="149" width="32" height="50" fill="#A0522D" rx="2" />
+            <circle cx="194" cy="176" r="3" fill="#FFD700" />
+            <!-- Door frame -->
+            <rect x="162" y="142" width="46" height="5" fill="#654321" rx="2" />
+          </g>
+
+          <!-- Window (part 5) -->
+          <g id="part4" style="opacity:0; transform: scale(0); transform-origin: 140px 145px;">
+            <!-- Left window -->
+            <rect x="118" y="130" width="32" height="28" fill="#87CEEB" rx="3" stroke="#8B4513" stroke-width="2.5" />
+            <line x1="134" y1="130" x2="134" y2="158" stroke="#8B4513" stroke-width="1.5" />
+            <line x1="118" y1="144" x2="150" y2="144" stroke="#8B4513" stroke-width="1.5" />
+            <!-- Right window -->
+            <rect x="220" y="130" width="32" height="28" fill="#87CEEB" rx="3" stroke="#8B4513" stroke-width="2.5" />
+            <line x1="236" y1="130" x2="236" y2="158" stroke="#8B4513" stroke-width="1.5" />
+            <line x1="220" y1="144" x2="252" y2="144" stroke="#8B4513" stroke-width="1.5" />
+          </g>
+
+          <defs>
+            <pattern id="stuccoPattern" x="0" y="0" width="15" height="15" patternunits="userSpaceOnUse">
+              <rect width="15" height="15" fill="#FFFACD" />
+              <circle cx="5" cy="5" r="1" fill="#F5DEB3" opacity="0.6" />
+              <circle cx="10" cy="10" r="1" fill="#F5DEB3" opacity="0.6" />
+              <circle cx="2" cy="12" r="0.8" fill="#F5DEB3" opacity="0.4" />
+            </pattern>
+          </defs>
+        `
+      },
+      {
+        name: '🏔️ Nhà Lều',
+        svg: `
+          <!-- Ground line -->
+          <rect x="0" y="210" width="400" height="40" fill="#8B4513" rx="4" />
+          <rect x="20" y="215" width="360" height="4" fill="#654321" rx="2" opacity="0.5" />
+
+          <!-- Fence (part 7) -->
+          <g id="part6" style="opacity:0; transform: scale(0); transform-origin: 200px 200px;">
+            <rect x="15" y="185" width="6" height="30" fill="#8B4513" rx="1" />
+            <rect x="35" y="185" width="6" height="30" fill="#8B4513" rx="1" />
+            <rect x="55" y="185" width="6" height="30" fill="#8B4513" rx="1" />
+            <rect x="12" y="188" width="52" height="4" fill="#654321" rx="1" />
+            <rect x="12" y="200" width="52" height="4" fill="#654321" rx="1" />
+            <rect x="340" y="185" width="6" height="30" fill="#8B4513" rx="1" />
+            <rect x="360" y="185" width="6" height="30" fill="#8B4513" rx="1" />
+            <rect x="380" y="185" width="6" height="30" fill="#8B4513" rx="1" />
+            <rect x="337" y="188" width="52" height="4" fill="#654321" rx="1" />
+            <rect x="337" y="200" width="52" height="4" fill="#654321" rx="1" />
+          </g>
+
+          <!-- Tree (part 6) -->
+          <g id="part5" style="opacity:0; transform: scale(0); transform-origin: 330px 180px;">
+            <rect x="325" y="165" width="10" height="45" fill="#654321" rx="2" />
+            <circle cx="330" cy="145" r="28" fill="#0F5132" />
+            <circle cx="315" cy="155" r="18" fill="#146C43" />
+            <circle cx="345" cy="155" r="18" fill="#146C43" />
+            <circle cx="330" cy="135" r="15" fill="#198754" />
+          </g>
+
+          <!-- Foundation (part 1) -->
+          <g id="part0" style="opacity:0; transform: scale(0); transform-origin: 185px 210px;">
+            <rect x="95" y="200" width="180" height="15" fill="#8B4513" rx="3" />
+            <rect x="90" y="205" width="190" height="10" fill="#A0522D" rx="2" />
+            <line x1="100" y1="207" x2="275" y2="207" stroke="#654321" stroke-width="1" opacity="0.5" />
+          </g>
+
+          <!-- Walls (part 2) -->
+          <g id="part1" style="opacity:0; transform: scale(0); transform-origin: 185px 160px;">
+            <rect x="105" y="110" width="160" height="95" fill="#D2B48C" rx="3" />
+            <rect x="105" y="110" width="160" height="95" fill="url(#logPattern)" rx="3" opacity="0.3" />
+            <!-- Wall detail lines -->
+            <line x1="105" y1="135" x2="265" y2="135" stroke="#BC8F5E" stroke-width="1" />
+            <line x1="105" y1="160" x2="265" y2="160" stroke="#BC8F5E" stroke-width="1" />
+            <line x1="105" y1="185" x2="265" y2="185" stroke="#BC8F5E" stroke-width="1" />
+          </g>
+
+          <!-- Roof (part 3) -->
+          <g id="part2" style="opacity:0; transform: scale(0); transform-origin: 185px 90px;">
+            <polygon points="185,55 85,115 285,115" fill="#654321" />
+            <polygon points="185,55 90,115 185,115" fill="#8B4513" opacity="0.6" />
+            <polygon points="185,62 95,112 275,112" fill="none" stroke="#4A2C17" stroke-width="1.5" />
+            <!-- Stone chimney -->
+            <rect x="230" y="60" width="18" height="35" fill="#696969" rx="2" />
+            <rect x="227" y="58" width="24" height="6" fill="#808080" rx="2" />
+            <!-- Smoke -->
+            <circle cx="241" cy="48" r="4" fill="#ccc" opacity="0.5" />
+            <circle cx="247" cy="38" r="5" fill="#ccc" opacity="0.35" />
+          </g>
+
+          <!-- Door (part 4) -->
+          <g id="part3" style="opacity:0; transform: scale(0); transform-origin: 185px 175px;">
+            <rect x="165" y="145" width="40" height="58" fill="#654321" rx="4" />
+            <rect x="169" y="149" width="32" height="50" fill="#8B4513" rx="2" />
+            <circle cx="194" cy="176" r="3" fill="#FFD700" />
+            <!-- Door frame -->
+            <rect x="162" y="142" width="46" height="5" fill="#4A2C17" rx="2" />
+          </g>
+
+          <!-- Window (part 5) -->
+          <g id="part4" style="opacity:0; transform: scale(0); transform-origin: 140px 145px;">
+            <!-- Left window -->
+            <rect x="118" y="130" width="32" height="28" fill="#87CEEB" rx="3" stroke="#654321" stroke-width="2.5" />
+            <line x1="134" y1="130" x2="134" y2="158" stroke="#654321" stroke-width="1.5" />
+            <line x1="118" y1="144" x2="150" y2="144" stroke="#654321" stroke-width="1.5" />
+            <!-- Right window -->
+            <rect x="220" y="130" width="32" height="28" fill="#87CEEB" rx="3" stroke="#654321" stroke-width="2.5" />
+            <line x1="236" y1="130" x2="236" y2="158" stroke="#654321" stroke-width="1.5" />
+            <line x1="220" y1="144" x2="252" y2="144" stroke="#654321" stroke-width="1.5" />
+          </g>
+
+          <defs>
+            <pattern id="logPattern" x="0" y="0" width="25" height="15" patternunits="userSpaceOnUse">
+              <rect width="25" height="15" fill="none" />
+              <ellipse cx="12" cy="7" rx="10" ry="5" fill="#8B4513" opacity="0.4" />
+              <ellipse cx="12" cy="7" rx="8" ry="3" fill="#A0522D" opacity="0.6" />
+            </pattern>
+          </defs>
+        `
+      }
+    ];
+
+    // ===== AUDIO =====
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      return audioCtx;
+    }
+
+    function playCorrectSound() {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+        osc.frequency.setValueAtTime(523, ctx.currentTime);
+        osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2);
+        osc.type = 'sine';
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.4);
+      } catch(e) {}
+    }
+
+    function playWrongSound() {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+        osc.frequency.setValueAtTime(300, ctx.currentTime);
+        osc.frequency.setValueAtTime(200, ctx.currentTime + 0.15);
+        osc.type = 'sawtooth';
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.3);
+      } catch(e) {}
+    }
+
+    function playCompleteSound() {
+      try {
+        const ctx = getAudioCtx();
+        const notes = [523, 587, 659, 698, 784, 880, 988, 1047];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          gain.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.1 + 0.3);
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.1);
+          osc.type = 'sine';
+          osc.start(ctx.currentTime + i * 0.1);
+          osc.stop(ctx.currentTime + i * 0.1 + 0.3);
+        });
+      } catch(e) {}
+    }
+
+    // ===== QUESTION GENERATION =====
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateQuestion() {
+      const level = currentLevel;
+      let question, answer, shape, dims, hint, unit = 'm';
+
+      if (level === 'easy') {
+        // Only squares, small numbers
+        const side = randInt(2, 10);
+        answer = side * 4;
+        question = `Hình vuông có cạnh ${side}${unit}. Chu vi là bao nhiêu?`;
+        hint = `💡 Chu vi hình vuông = cạnh × 4 = ${side} × 4 = ${answer}${unit}`;
+        shape = 'square';
+        dims = { side };
+      } else if (level === 'medium') {
+        // Rectangles
+        const length = randInt(4, 15);
+        const width = randInt(2, Math.min(length - 1, 12));
+        answer = (length + width) * 2;
+        question = `Hình chữ nhật có chiều dài ${length}${unit}, chiều rộng ${width}${unit}. Chu vi là bao nhiêu?`;
+        hint = `💡 Chu vi HCN = (dài + rộng) × 2 = (${length} + ${width}) × 2 = ${answer}${unit}`;
+        shape = 'rectangle';
+        dims = { length, width };
+      } else {
+        // Hard: reverse questions or tricky
+        const type = randInt(1, 3);
+        if (type === 1) {
+          // Find missing side of rectangle
+          const length = randInt(5, 15);
+          const width = randInt(3, 10);
+          const perimeter = (length + width) * 2;
+          answer = width;
+          question = `Hình chữ nhật có chu vi ${perimeter}${unit}, chiều dài ${length}${unit}. Chiều rộng là bao nhiêu?`;
+          hint = `💡 Chiều rộng = Chu vi ÷ 2 - dài = ${perimeter} ÷ 2 - ${length} = ${answer}${unit}`;
+          shape = 'rectangle_mystery';
+          dims = { length, perimeter, unknownWidth: true };
+        } else if (type === 2) {
+          // Find side of square from perimeter
+          const side = randInt(3, 12);
+          const perimeter = side * 4;
+          answer = side;
+          question = `Hình vuông có chu vi ${perimeter}${unit}. Cạnh là bao nhiêu?`;
+          hint = `💡 Cạnh = Chu vi ÷ 4 = ${perimeter} ÷ 4 = ${answer}${unit}`;
+          shape = 'square_mystery';
+          dims = { perimeter, unknownSide: true };
+        } else {
+          // Tricky rectangle with larger numbers
+          const length = randInt(10, 25);
+          const width = randInt(5, 15);
+          answer = (length + width) * 2;
+          question = `Hình chữ nhật: dài ${length}${unit}, rộng ${width}${unit}. Tính chu vi?`;
+          hint = `💡 CV = (${length} + ${width}) × 2 = ${answer}${unit}`;
+          shape = 'rectangle';
+          dims = { length, width };
+        }
+      }
+
+      // Generate wrong answers
+      const wrongAnswers = new Set();
+      // Common mistakes
+      wrongAnswers.add(answer + randInt(1, 5));
+      wrongAnswers.add(Math.abs(answer - randInt(1, 5)) || answer + 7);
+      wrongAnswers.add(answer * 2);
+      if (shape === 'rectangle' && dims.length && dims.width) {
+        wrongAnswers.add(dims.length * dims.width); // area confusion
+        wrongAnswers.add(dims.length + dims.width); // forgot ×2
+      }
+      if (shape === 'square' && dims.side) {
+        wrongAnswers.add(dims.side * dims.side); // area confusion
+      }
+
+      // Remove correct answer and duplicates, pick 3
+      wrongAnswers.delete(answer);
+      wrongAnswers.delete(0);
+      let wrongs = [...wrongAnswers].filter(w => w > 0 && w !== answer);
+      while (wrongs.length < 3) {
+        const w = answer + randInt(-10, 10);
+        if (w > 0 && w !== answer && !wrongs.includes(w)) wrongs.push(w);
+      }
+      wrongs = wrongs.slice(0, 3);
+
+      // Shuffle options
+      const options = [answer, ...wrongs].sort(() => Math.random() - 0.5);
+
+      return { question, answer, options, hint, shape, dims, unit };
+    }
+
+    // ===== SHAPE DRAWING =====
+    function drawShape(q) {
+      const canvas = document.getElementById('shapeCanvas');
+      canvas.innerHTML = '';
+      const { shape, dims, unit } = q;
+
+      if (shape === 'square') {
+        const size = 70;
+        const x = 75, y = 20;
+        canvas.innerHTML = `
+          <rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#FFEAA7" stroke="#E17055" stroke-width="2.5" rx="2" class="question-shape"/>
+          <text x="${x + size/2}" y="${y + size + 16}" text-anchor="middle" font-size="13" font-weight="bold" fill="#E17055">${dims.side}${unit}</text>
+          <text x="${x - 10}" y="${y + size/2 + 4}" text-anchor="end" font-size="13" font-weight="bold" fill="#E17055">${dims.side}${unit}</text>
+        `;
+      } else if (shape === 'rectangle') {
+        const w = 120, h = 60;
+        const x = 50, y = 20;
+        canvas.innerHTML = `
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#DFE6E9" stroke="#6C5CE7" stroke-width="2.5" rx="2" class="question-shape"/>
+          <text x="${x + w/2}" y="${y + h + 16}" text-anchor="middle" font-size="13" font-weight="bold" fill="#6C5CE7">${dims.length}${unit}</text>
+          <text x="${x - 10}" y="${y + h/2 + 4}" text-anchor="end" font-size="13" font-weight="bold" fill="#6C5CE7">${dims.width}${unit}</text>
+        `;
+      } else if (shape === 'rectangle_mystery') {
+        const w = 120, h = 60;
+        const x = 50, y = 20;
+        canvas.innerHTML = `
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FAD7A0" stroke="#E67E22" stroke-width="2.5" rx="2" stroke-dasharray="8 4" class="question-shape"/>
+          <text x="${x + w/2}" y="${y + h + 16}" text-anchor="middle" font-size="13" font-weight="bold" fill="#E67E22">${dims.length}${unit}</text>
+          <text x="${x - 10}" y="${y + h/2 + 4}" text-anchor="end" font-size="14" font-weight="bold" fill="#E74C3C">?${unit}</text>
+          <text x="${x + w/2}" y="${y - 6}" text-anchor="middle" font-size="11" fill="#888">CV = ${dims.perimeter}${unit}</text>
+        `;
+      } else if (shape === 'square_mystery') {
+        const size = 70;
+        const x = 75, y = 20;
+        canvas.innerHTML = `
+          <rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#D5F5E3" stroke="#27AE60" stroke-width="2.5" rx="2" stroke-dasharray="8 4" class="question-shape"/>
+          <text x="${x + size/2}" y="${y + size + 16}" text-anchor="middle" font-size="14" font-weight="bold" fill="#E74C3C">?${unit}</text>
+          <text x="${x + size/2}" y="${y - 6}" text-anchor="middle" font-size="11" fill="#888">CV = ${dims.perimeter}${unit}</text>
+        `;
+      }
+    }
+
+    // ===== SPARKLE EFFECT =====
+    function createSparkles(container) {
+      const colors = ['#FFD700', '#FF6B9D', '#4ECDC4', '#45B7D1', '#96E6A1', '#FF8A5C'];
+      for (let i = 0; i < 12; i++) {
+        const spark = document.createElement('div');
+        spark.className = 'sparkle-particle';
+        spark.style.left = Math.random() * 100 + '%';
+        spark.style.top = Math.random() * 100 + '%';
+        spark.style.background = colors[Math.floor(Math.random() * colors.length)];
+        spark.style.animationDelay = Math.random() * 0.5 + 's';
+        spark.style.width = (4 + Math.random() * 8) + 'px';
+        spark.style.height = spark.style.width;
+        container.appendChild(spark);
+        setTimeout(() => spark.remove(), 1200);
+      }
+    }
+
+    // ===== CONFETTI =====
+    function launchConfetti() {
+      const container = document.getElementById('confettiContainer');
+      const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96E6A1', '#FFE66D', '#FF8A5C', '#A855F7', '#3B82F6'];
+      for (let i = 0; i < 60; i++) {
+        const piece = document.createElement('div');
+        piece.style.position = 'absolute';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.top = '-5%';
+        piece.style.width = (6 + Math.random() * 6) + 'px';
+        piece.style.height = (6 + Math.random() * 12) + 'px';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        piece.style.animation = `confetti-fall ${1.5 + Math.random() * 2}s linear ${Math.random() * 1}s forwards`;
+        container.appendChild(piece);
+        setTimeout(() => piece.remove(), 4000);
+      }
+    }
+
+    // ===== GAME LOGIC =====
+    function setLevel(level) {
+      currentLevel = level;
+      document.getElementById('lvlEasy').className = 'level-btn px-3 py-1 rounded-full text-sm font-bold shadow-md border-2 ' +
+        (level === 'easy' ? 'border-green-700 bg-green-500 text-white ring-2 ring-green-300' : 'border-green-600 bg-green-400 text-green-900');
+      document.getElementById('lvlMedium').className = 'level-btn px-3 py-1 rounded-full text-sm font-bold shadow-md border-2 ' +
+        (level === 'medium' ? 'border-yellow-600 bg-yellow-500 text-white ring-2 ring-yellow-300' : 'border-yellow-500 bg-yellow-300 text-yellow-900');
+      document.getElementById('lvlHard').className = 'level-btn px-3 py-1 rounded-full text-sm font-bold shadow-md border-2 ' +
+        (level === 'hard' ? 'border-red-700 bg-red-500 text-white ring-2 ring-red-300' : 'border-red-500 bg-red-300 text-red-900');
+    }
+
+    function startGame() {
+      // Select random house design
+      currentHouseDesign = houseDesigns[Math.floor(Math.random() * houseDesigns.length)];
+      document.getElementById('gameTitle').textContent = currentHouseDesign.name;
+
+      // Set house SVG
+      document.getElementById('houseSvg').innerHTML = currentHouseDesign.svg;
+
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('questionScreen').classList.remove('hidden');
+      document.getElementById('completionScreen').classList.add('hidden');
+      score = 0;
+      correctCount = 0;
+      totalQuestions = 0;
+      updateDisplays();
+      resetHouseParts();
+      nextQuestion();
+    }
+
+    function resetGame() {
+      document.getElementById('gameTitle').textContent = '🏠 Xây Nhà Tính Chu Vi';
+      document.getElementById('completionScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+      document.getElementById('questionScreen').classList.add('hidden');
+      score = 0;
+      correctCount = 0;
+      totalQuestions = 0;
+      updateDisplays();
+      resetHouseParts();
+    }
+
+    function showCompletion() {
+      document.getElementById('questionScreen').classList.add('hidden');
+      document.getElementById('completionScreen').classList.remove('hidden');
+      
+      const container = document.querySelector('#completionScreen > div');
+      const houseName = currentHouseDesign ? currentHouseDesign.name : '🏠';
+      
+      if (correctCount === 7) {
+        // Perfect! All correct
+        container.innerHTML = `
+          <div class="text-5xl mb-2">🎉🏡🎉</div>
+          <h2 class="text-xl font-extrabold mb-1" style="color: #2D5016;">Bạn là kiến trúc sư nhí!</h2>
+          <p class="text-sm mb-1" style="color: #555;">Bạn đã xây xong ${houseName}!</p>
+          <div class="text-2xl font-extrabold mb-3" style="color: #F59E0B;">
+            ⭐ ${score} điểm
+          </div>
+          <button onclick="resetGame()" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold text-lg px-8 py-3 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all">
+            🔄 Chơi lại
+          </button>
+        `;
+        
+        playCompleteSound();
+        launchConfetti();
+        // Celebrate house
+        document.getElementById('houseSvg').classList.add('celebrate');
+        setTimeout(() => document.getElementById('houseSvg').classList.remove('celebrate'), 800);
+      } else {
+        // Partial completion
+        container.innerHTML = `
+          <div class="text-5xl mb-2">🏗️✨🏠</div>
+          <h2 class="text-xl font-extrabold mb-1" style="color: #2D5016;">Trò chơi kết thúc!</h2>
+          <p class="text-sm mb-3" style="color: #555;">Bạn đã xây được một số phần của ngôi nhà</p>
+          <div class="text-2xl font-extrabold mb-3" style="color: #3B82F6;">
+            🏗️ ${correctCount}/7 phần xây dựng thành công
+            <br>
+            ⭐ ${score} điểm
+          </div>
+          <p class="text-xs mb-4" style="color: #888;">Trả lời đúng hết 7 câu để xây xong ngôi nhà!</p>
+          <button onclick="resetGame()" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold text-lg px-8 py-3 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all">
+            🔄 Thử lại
+          </button>
+        `;
+      }
+    }
+
+    function resetHouseParts() {
+      for (let i = 0; i < 7; i++) {
+        const part = document.getElementById('part' + i);
+        if (part) {
+          part.style.opacity = '0';
+          part.style.transform = 'scale(0)';
+        }
+        const dot = document.getElementById('dot' + i);
+        if (dot) {
+          dot.style.background = 'rgba(255,255,255,0.5)';
+          dot.style.borderColor = 'rgba(255,255,255,0.8)';
+        }
+      }
+    }
+
+    function revealPart(index) {
+      const part = document.getElementById('part' + index);
+      if (part) {
+        part.style.transition = 'all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+        part.style.opacity = '1';
+        part.style.transform = 'scale(1)';
+      }
+      const dot = document.getElementById('dot' + index);
+      if (dot) {
+        dot.style.background = '#22C55E';
+        dot.style.borderColor = '#16A34A';
+        dot.classList.add('bounce-in');
+        setTimeout(() => dot.classList.remove('bounce-in'), 600);
+      }
+    }
+
+    function updateDisplays() {
+      document.getElementById('scoreDisplay').textContent = score;
+      document.getElementById('progressDisplay').textContent = correctCount;
+    }
+
+    function nextQuestion() {
+      // Check if we've finished all 7 questions
+      if (totalQuestions >= 7) {
+        setTimeout(showCompletion, 500);
+        return;
+      }
+
+      totalQuestions++;
+      answeredCurrent = false;
+      document.getElementById('hintArea').classList.add('hidden');
+      currentQuestion = generateQuestion();
+
+      document.getElementById('questionText').textContent = currentQuestion.question;
+      drawShape(currentQuestion);
+
+      const grid = document.getElementById('answersGrid');
+      grid.innerHTML = '';
+      const btnColors = [
+        'bg-orange-400 hover:bg-orange-500 border-orange-500 text-white',
+        'bg-sky-400 hover:bg-sky-500 border-sky-500 text-white',
+        'bg-purple-400 hover:bg-purple-500 border-purple-500 text-white',
+        'bg-pink-400 hover:bg-pink-500 border-pink-500 text-white'
+      ];
+
+      currentQuestion.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = `btn-answer ${btnColors[i]} font-bold text-lg py-3 rounded-xl shadow-md border-2 border-b-4`;
+        btn.textContent = opt + currentQuestion.unit;
+        btn.onclick = () => handleAnswer(opt, btn);
+        grid.appendChild(btn);
+      });
+
+      // Animate question in
+      document.getElementById('shapeViz').classList.add('slide-up');
+      setTimeout(() => document.getElementById('shapeViz').classList.remove('slide-up'), 500);
+    }
+
+    function handleAnswer(selected, btn) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+
+      const allBtns = document.querySelectorAll('.btn-answer');
+
+      if (selected === currentQuestion.answer) {
+        // CORRECT
+        btn.classList.add('correct');
+        score += currentLevel === 'easy' ? 10 : currentLevel === 'medium' ? 15 : 20;
+        revealPart(correctCount);
+        correctCount++;
+        updateDisplays();
+        playCorrectSound();
+        createSparkles(document.getElementById('sparkleContainer'));
+
+        // Highlight correct
+        allBtns.forEach(b => { if (b !== btn) b.style.opacity = '0.5'; });
+
+        // Continue to next question (will check if 7 questions done in nextQuestion)
+        setTimeout(nextQuestion, 1200);
+      } else {
+        // WRONG - Continue to next question
+        btn.classList.add('wrong');
+        playWrongSound();
+
+        // Show correct answer
+        allBtns.forEach(b => {
+          if (parseInt(b.textContent) === currentQuestion.answer) {
+            b.classList.add('correct');
+          } else if (b !== btn) {
+            b.style.opacity = '0.5';
+          }
+        });
+
+        // Show hint
+        const hintArea = document.getElementById('hintArea');
+        hintArea.classList.remove('hidden');
+        hintArea.innerHTML = `
+          <div class="hint-box bg-amber-50 border-2 border-amber-300 rounded-xl p-3 text-sm font-semibold text-amber-800 shadow-md">
+            ${currentQuestion.hint}
+          </div>
+        `;
+
+        // Continue to next question without revealing house part
+        setTimeout(nextQuestion, 2500);
+      }
+    }
+
+    // ===== ELEMENT SDK INIT =====
+    function applyConfig(config) {
+      const title = config.game_title || defaultConfig.game_title;
+      document.getElementById('gameTitle').textContent = '🏠 ' + title;
+
+      const bg = config.background_color || defaultConfig.background_color;
+      const surface = config.surface_color || defaultConfig.surface_color;
+      const text = config.text_color || defaultConfig.text_color;
+      const primary = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondary = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+      document.getElementById('gameTitle').style.color = text;
+
+      // Score/progress badges
+      document.querySelectorAll('.flex.items-center.gap-3 > div').forEach(el => {
+        el.style.color = text;
+      });
+
+      // Completion message
+      const cMsg = document.getElementById('completionMsg');
+      if (cMsg) cMsg.textContent = config.completion_message || defaultConfig.completion_message;
+    }
+
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => {
+        applyConfig(config);
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+          },
+          {
+            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+            set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); }
+          },
+          {
+            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+            set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+        }
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['game_title', config.game_title || defaultConfig.game_title],
+        ['completion_message', config.completion_message || defaultConfig.completion_message]
+      ])
+    });
+
+    // Apply defaults on load
+    applyConfig(defaultConfig);
+    setLevel('easy');
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e0a75faf2991787',t:'MTc3NDIzNzcxMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
